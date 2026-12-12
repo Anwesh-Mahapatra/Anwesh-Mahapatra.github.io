@@ -39,12 +39,12 @@ The important design choice is in that twin idea. The benign tool and the attack
 
 With alerts flowing, I did the Tier-1 work by hand: opened each case, read the evidence, and closed it with a disposition. Benign IT activity closed as **benign positive**; the simulated attacks, confirmed, closed as **true positive**.
 
-![A queue of fifteen closed Elastic cases, each tagged true positive or benign positive](/assets/img/agentic-soc-eval/closed-cases.jpg)
+![A queue of fifteen closed Elastic cases, each tagged true positive or benign positive](/assets/img/agentic-soc-eval/closed-cases.jpg?v=3)
 *Fifteen closed cases. The `[TP]` and `[BP]` prefixes are just for me; the real label lives in a required "Analyst close reason" field on each case.*
 
 Here's one case opened up. Notice there's no magic. It's a short note and a disposition, exactly what a real analyst leaves behind:
 
-![An Elastic case showing an analyst comment and a true-positive close reason](/assets/img/agentic-soc-eval/case-close-reason.jpg)
+![An Elastic case showing an analyst comment and a true-positive close reason](/assets/img/agentic-soc-eval/case-close-reason.jpg?v=3)
 *The attacker twin: `whoami` spawned by WmiPrvSE.exe. "Owner did not perform this; confirmed malicious → true positive." That sentence, and that dropdown, are the answer key.*
 
 To make the close reason reliable I made it a required dropdown on the case, with three fixed options. You can't close a case without picking one, and you can't fat-finger a typo that quietly drops the case from the dataset. Small thing, saved me later.
@@ -65,7 +65,7 @@ Once the cases were labelled, a small script pulled each alert out of Elastic al
 
 I uploaded it to LangSmith, which is where I run and score the experiments. Fifteen examples, eight benign and seven malicious, each one a real alert with a real analyst decision behind it.
 
-![The triage dataset in LangSmith: fifteen examples with benign and malicious reference answers](/assets/img/agentic-soc-eval/dataset.jpg)
+![The triage dataset in LangSmith: fifteen examples with benign and malicious reference answers](/assets/img/agentic-soc-eval/dataset.jpg?v=3)
 *The frozen dataset. "Reference Outputs" is the analyst's disposition. The agent never sees it; the scorer does.*
 
 Fifteen isn't a lot, and I'm not pretending it is. But it's fifteen *honest* examples, where benign and malicious look alike on the surface, so the number it produces means something.
@@ -74,7 +74,7 @@ Fifteen isn't a lot, and I'm not pretending it is. But it's fifteen *honest* exa
 
 Then the moment of truth: run the agent over all fifteen, compare its verdict to the analyst's, and see.
 
-![The first evaluation in LangSmith: 67% verdict accuracy, 100% investigated](/assets/img/agentic-soc-eval/first-eval.jpg)
+![The first evaluation in LangSmith: 67% verdict accuracy, 100% investigated](/assets/img/agentic-soc-eval/first-eval.jpg?v=3)
 *First run. It always investigated before deciding (good), and got the verdict right about two times in three.*
 
 Sixty-seven percent. Honestly, a fair first number for a problem where the benign and malicious cases trip the same rules. And the "always investigated" column mattered to me as much as the accuracy: it means the agent searched the logs before deciding, instead of guessing from the alert and writing a confident paragraph. A fluent answer with no investigation behind it is the most dangerous thing an AI can do in a SOC, so I score for it on purpose.
@@ -85,7 +85,7 @@ I started reading the ones it got "wrong", and one of them bothered me. On an al
 
 > Verdict: SUSPICIOUS — Escalate for Review / Strong Malicious Indicators
 
-![The agent's reasoning on a failed case, flagging strong malicious indicators](/assets/img/agentic-soc-eval/failing-trace.jpg)
+![The agent's reasoning on a failed case, flagging strong malicious indicators](/assets/img/agentic-soc-eval/failing-trace.jpg?v=3)
 *This is scored as a miss. Read what the agent actually wrote. It did not think this was benign.*
 
 That is not an agent calling an attack benign. That is an agent that spotted the attack, flagged it, and asked for a human, and somehow my scoreboard recorded "benign". Which means the problem wasn't only the agent. Something was wrong with how I was *measuring* it.

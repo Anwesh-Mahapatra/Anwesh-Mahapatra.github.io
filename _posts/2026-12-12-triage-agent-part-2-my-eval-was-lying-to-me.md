@@ -54,17 +54,17 @@ No more guessing the verdict from an action. The agent says what it thinks, in a
 
 I re-ran it as a fresh experiment, holding everything else the same. Changing one thing at a time is the discipline; otherwise you can't attribute the result.
 
-![The eval after the fix: 80% verdict accuracy, with assessments shown](/assets/img/agentic-soc-eval/eval-after-fix.jpg)
+![The eval after the fix: 80% verdict accuracy, with assessments shown](/assets/img/agentic-soc-eval/eval-after-fix.jpg?v=3)
 *After the fix. The "Outputs" column now shows the agent's real read, benign, suspicious or malicious, and verdict accuracy went from 0.67 to 0.80.*
 
 Sixty-seven to eighty. But the number isn't the interesting part. LangSmith lets you put the two runs side by side, and that's where you see what actually happened:
 
-![LangSmith comparing the baseline and fixed experiments side by side](/assets/img/agentic-soc-eval/compare.jpg)
+![LangSmith comparing the baseline and fixed experiments side by side](/assets/img/agentic-soc-eval/compare.jpg?v=3)
 *Baseline (A) vs fixed (B). The rows that flipped from red to green are the ones where the agent was right all along and my old scorer had been wrong.*
 
 And here is the single row that started this whole thing, before and after, for the same alert:
 
-![The same alert scored two ways: old output benign, new verdict malicious](/assets/img/agentic-soc-eval/before-after-outputs.jpg)
+![The same alert scored two ways: old output benign, new verdict malicious](/assets/img/agentic-soc-eval/before-after-outputs.jpg?v=3)
 *Same alert. On the left, my old eval recorded "benign". On the right, the agent's actual verdict: malicious, assessment suspicious. The reference answer is malicious. The agent was never wrong here. My measurement was.*
 
 Every one of the recovered points was a case like this: the agent had correctly flagged a real attack, and my old scorer had been hiding it. I didn't make the agent smarter. I stopped lying to myself about what it had said.
