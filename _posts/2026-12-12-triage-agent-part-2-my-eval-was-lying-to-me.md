@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Teaching an AI to triage alerts, part 2: my eval was lying to me"
-date: 2026-12-13 09:00:00 +0530
+date: 2026-12-12 12:00:00 +0530
 summary: "My triage agent scored 67%. Then I read the failures and realised some of them weren't the agent's fault at all. My scorer was reading the wrong thing. This is how production grades a triage agent, the small change that fixed mine, and why the three failures that remained turned out not to be mistakes."
 tags: [detection-engineering, ai-agents, soc, langsmith, evaluation]
 ---
