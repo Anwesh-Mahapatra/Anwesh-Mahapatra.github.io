@@ -18,7 +18,7 @@ Say you want to test a triage agent. You feed it an alert, it says "benign" or "
 
 The tempting answer is to write an answer file by hand. Alert 1 is benign, alert 2 is malicious, and so on. It feels rigorous. It's also fake. No SOC on earth has a tidy file that says "this alert was malicious". What a SOC *does* have is thousands of **closed cases**, each one stamped with the reason an analyst closed it: true positive, benign positive, false positive.
 
-That stamp is the answer key, and it already exists. When an analyst looks at an alert, works it, and closes the case as "benign positive", they have just labelled a piece of data for you. Elastic's own security team runs their AI triage this way: they compare the AI's verdict against the analyst's close reason on past cases, and tune from the gap. Microsoft's big public incident dataset is labelled the same way, from real customer triage decisions.
+That stamp is the answer key, and it already exists. When an analyst looks at an alert, works it, and closes the case as "benign positive", they have just labelled a piece of data for you. [Elastic's own security team runs their AI triage this way](https://www.elastic.co/security-labs/blog/alert-triage-agentic-soc-self-correcting-agents): they compare the AI's verdict against the analyst's close reason on past cases, and tune from the gap. Microsoft's big public incident dataset, [GUIDE](https://arxiv.org/abs/2407.09017), is labelled the same way, from real customer triage decisions.
 
 So the plan wrote itself. Don't invent answers. Generate real alerts, let an analyst close them with a reason, and freeze those decisions into a dataset. The analyst's disposition *is* the ground truth.
 
@@ -57,7 +57,7 @@ Two things went wrong on the way, and both are worth writing down, because they'
 
 The lesson generalises: **if your eval data contains a shortcut to the answer, the model will find it, and your great score is a lie.** Half the work in a good eval is noticing those shortcuts before they flatter you.
 
-**I grouped the cases wrong.** My first instinct was to group all of a host's alerts into one case. On a single lab machine, that put benign KestrelCare alerts and attacker alerts into the *same* case. One case, one disposition, but two different answers inside it, impossible to label honestly. I checked how the real products do it: Microsoft Sentinel, by default, makes one incident per alert; Google SecOps groups by shared entity within a time window. Neither dumps everything on a host into one bucket. So I switched to **one alert, one case, one verdict**. That's also what I actually see at work: one alert per case, not a mega-case.
+**I grouped the cases wrong.** My first instinct was to group all of a host's alerts into one case. On a single lab machine, that put benign KestrelCare alerts and attacker alerts into the *same* case. One case, one disposition, but two different answers inside it, impossible to label honestly. I checked how the real products do it: Microsoft Sentinel, [by default](https://learn.microsoft.com/en-us/training/modules/security-monitoring-automation-solutions/4-create-custom-analytics-rules-detect-threats), makes one incident per alert; Google SecOps [groups by shared entity within a time window](https://docs.cloud.google.com/chronicle/docs/soar/investigate/working-with-alerts/alert-grouping-mechanism-admin). Neither dumps everything on a host into one bucket. So I switched to **one alert, one case, one verdict**. That's also what I actually see at work: one alert per case, not a mega-case.
 
 ## Freezing it into a dataset
 
@@ -69,6 +69,8 @@ I uploaded it to LangSmith, which is where I run and score the experiments. Fift
 *The frozen dataset. "Reference Outputs" is the analyst's disposition. The agent never sees it; the scorer does.*
 
 Fifteen isn't a lot, and I'm not pretending it is. But it's fifteen *honest* examples, where benign and malicious look alike on the surface, so the number it produces means something.
+
+One caveat I only spotted later: in four places, two different rules fired on the *same* log event, so the fifteen alerts come from eleven distinct events. A wrong call on one of those events counts as two misses. Worth knowing before you read too much into a one- or two-point change.
 
 ## The first score
 
@@ -94,4 +96,4 @@ That's [part two](/2026/12/triage-agent-part-2-my-eval-was-lying-to-me/): the ev
 
 ---
 
-*This is a personal lab on my own machine, with benign activity and simulated attacks I ran myself. Nothing here touches a client environment. If you're building something similar and want to compare notes, [message me on LinkedIn](https://www.linkedin.com/in/anwesh-mahapatra/).*
+*This is a personal lab on my own machine, with benign activity and simulated attacks I ran myself. Nothing here touches a client environment.*
